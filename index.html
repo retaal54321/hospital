@@ -1,0 +1,2358 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام حجز مواعيد المستشفى - ....................ء</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap');
+        
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #0ea5e9;
+            --light: #f0f9ff;
+            --dark: #0f172a;
+        }
+        
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f8fafc;
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+        
+        .service-card, .doctor-card {
+            transition: all 0.3s ease;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .service-card:hover, .doctor-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-color: #cbd5e1;
+        }
+        
+        .service-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+        
+        .step-card {
+            border-radius: 16px;
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+        
+        .step-card:hover {
+            background-color: #eff6ff;
+        }
+        
+        .booking-form {
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .nav-link {
+            position: relative;
+            padding: 0.5rem 1.25rem;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+        }
+        
+        .nav-link:hover {
+            background-color: #eff6ff;
+            color: var(--primary);
+        }
+        
+        .nav-link.active {
+            background-color: #dbeafe;
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 0;
+            height: 3px;
+            background-color: var(--primary);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 100%;
+        }
+        
+        .section-title {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 3rem;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            right: 0;
+            width: 70px;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border-radius: 2px;
+        }
+        
+        .ai-section {
+            background: linear-gradient(135deg, #1e3a8a 0%, var(--primary) 100%);
+            border-radius: 24px;
+            overflow: hidden;
+        }
+        
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+        
+        .footer-links a {
+            transition: all 0.2s ease;
+        }
+        
+        .footer-links a:hover {
+            color: white;
+            transform: translateX(-5px);
+        }
+        
+        /* New styles for multi-page functionality */
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            z-index: 1000;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s ease;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .notification.success {
+            background-color: #10b981;
+        }
+        
+        .notification.error {
+            background-color: #ef4444;
+        }
+        
+        .notification.info {
+            background-color: #3b82f6;
+        }
+        
+        .booking-summary {
+            background-color: #f8fafc;
+            border-radius: 16px;
+            padding: 20px;
+        }
+        
+        .time-slot {
+            display: inline-block;
+            padding: 8px 16px;
+            margin: 5px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .time-slot:hover {
+            background-color: #eff6ff;
+        }
+        
+        .time-slot.selected {
+            background-color: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+        
+        .time-slot.unavailable {
+            background-color: #f1f5f9;
+            color: #94a3b8;
+            cursor: not-allowed;
+            text-decoration: line-through;
+        }
+        
+        .specialty-option.selected, .doctor-option.selected {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+        }
+        
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+        }
+        
+        .close-modal:hover {
+            color: #374151;
+        }
+        
+        @media (max-width: 768px) {
+            .section-title::after {
+                width: 50px;
+                bottom: -10px;
+            }
+            
+            .notification {
+                right: 10px;
+                left: 10px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Notification System -->
+    <div id="notification" class="notification"></div>
+
+    <!-- Service Details Modal -->
+    <div id="service-modal" class="modal">
+        <div class="modal-content relative p-6">
+            <span class="close-modal">&times;</span>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <div class="bg-blue-100 p-2 rounded-lg">
+                            <i class="fas fa-hospital text-blue-600 text-2xl"></i>
+                        </div>
+                        <span class="text-xl font-bold text-gray-900 mr-3">مستشفى .....................</span>
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex md:items-center md:space-x-1">
+                    <a href="#" class="nav-link active" data-page="home">الرئيسية</a>
+                    <a href="#doctors" class="nav-link" data-page="doctors">الأطباء</a>
+                    <a href="#services" class="nav-link" data-page="services">الخدمات</a>
+                    <a href="#booking" class="nav-link" data-page="booking">حجز موعد</a>
+                    <a href="#my-bookings" class="nav-link" data-page="my-bookings">مواعيدي</a>
+                    <a href="#about" class="nav-link" data-page="about">عن المستشفى</a>
+                </div>
+                
+                <div class="flex items-center">
+                    <button type="button" class="md:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:text-blue-600 hover:bg-blue-50 ml-3">
+                        <span class="sr-only">Open main menu</span>
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="home" class="page active">
+        <!-- Hero Section -->
+        <div class="hero-gradient text-white">
+            <div class="max-w-7xl mx-auto py-20 px-4 sm:py-24 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div class="text-center lg:text-right">
+                        <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl leading-tight">
+                            رعاية صحية استثنائية <br> <span class="text-blue-100">عندما تحتاجها</span>
+                        </h1>
+                        <p class="mt-6 text-xl max-w-xl mx-auto lg:mr-0">
+                            نظام حجز المواعيد الإلكتروني الذي يجعل الرعاية الصحية في متناول يدك
+                        </p>
+                        <div class="mt-10 flex flex-col sm:flex-row justify-center lg:justify-start gap-4">
+                            <a href="#" class="goto-booking inline-flex items-center justify-center px-8 py-4 border border-transparent text-base font-medium rounded-xl shadow-lg text-blue-700 bg-white hover:bg-blue-50 transition duration-300">
+                                احجز موعدك الآن
+                                <i class="fas fa-calendar-check mr-3 text-lg"></i>
+                            </a>
+                            <a href="#" class="goto-services inline-flex items-center justify-center px-8 py-4 border-2 border-white text-base font-medium rounded-xl text-white bg-transparent hover:bg-white/10 transition duration-300">
+                                اكتشف خدماتنا
+                                <i class="fas fa-arrow-left mr-3 text-lg"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="hidden lg:block">
+                        <div class="relative">
+                            <div class="absolute -top-6 -left-6 w-24 h-24 bg-yellow-400 rounded-full opacity-20 animate-pulse"></div>
+                            <div class="absolute -bottom-6 -right-6 w-32 h-32 bg-blue-300 rounded-full opacity-20 animate-pulse"></div>
+                            <div class="relative bg-white/10 backdrop-blur-sm rounded-3xl p-1 border border-white/20">
+                                <img class="rounded-2xl w-full h-auto" src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80" alt="مستشفى الشفاء">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="py-16 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-2 gap-8 md:grid-cols-4">
+                    <div class="text-center p-6 bg-blue-50 rounded-2xl">
+                        <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto">
+                            <i class="fas fa-user-md text-blue-600 text-2xl"></i>
+                        </div>
+                        <p class="mt-4 text-3xl font-bold text-blue-600">50+</p>
+                        <p class="mt-2 text-sm font-medium text-gray-600">أطباء متخصصين</p>
+                    </div>
+                    <div class="text-center p-6 bg-blue-50 rounded-2xl">
+                        <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto">
+                            <i class="fas fa-stethoscope text-blue-600 text-2xl"></i>
+                        </div>
+                        <p class="mt-4 text-3xl font-bold text-blue-600">10+</p>
+                        <p class="mt-2 text-sm font-medium text-gray-600">تخصصات طبية</p>
+                    </div>
+                    <div class="text-center p-6 bg-blue-50 rounded-2xl">
+                        <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto">
+                            <i class="fas fa-smile text-blue-600 text-2xl"></i>
+                        </div>
+                        <p class="mt-4 text-3xl font-bold text-blue-600">15,000+</p>
+                        <p class="mt-2 text-sm font-medium text-gray-600">مريض راضٍ</p>
+                    </div>
+                    <div class="text-center p-6 bg-blue-50 rounded-2xl">
+                        <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto">
+                            <i class="fas fa-headset text-blue-600 text-2xl"></i>
+                        </div>
+                        <p class="mt-4 text-3xl font-bold text-blue-600">24/7</p>
+                        <p class="mt-2 text-sm font-medium text-gray-600">دعم فني</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Services Preview Section -->
+        <div class="py-16 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="section-title text-3xl font-extrabold text-gray-900">خدماتنا الطبية</h2>
+                    <p class="mt-4 max-w-2xl text-xl text-gray-600 mx-auto">
+                        نقدم مجموعة واسعة من الخدمات الطبية المتخصصة لتلبية جميع احتياجاتك الصحية
+                    </p>
+                </div>
+
+                <div class="mt-12">
+                    <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                        <!-- Service 1 -->
+                        <div class="service-card bg-white">
+                            <div class="px-6 py-8">
+                                <div class="flex items-start">
+                                    <div class="service-icon bg-blue-100 text-blue-600">
+                                        <i class="fas fa-heartbeat text-2xl"></i>
+                                    </div>
+                                    <div class="mr-4">
+                                        <h3 class="text-xl font-bold text-gray-900">أمراض القلب</h3>
+                                        <p class="mt-3 text-gray-600 text-sm">
+                                            تشخيص وعلاج أمراض القلب والأوعية الدموية مع أحدث التقنيات وأفضل الأطباء المتخصصين.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="mt-6">
+                                    <a href="#" class="show-service-details text-blue-600 font-medium text-sm inline-flex items-center" data-service="cardiology">
+                                        معرفة المزيد
+                                        <i class="fas fa-arrow-left mr-2 text-xs mt-0.5"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Service 2 -->
+                        <div class="service-card bg-white">
+                            <div class="px-6 py-8">
+                                <div class="flex items-start">
+                                    <div class="service-icon bg-green-100 text-green-600">
+                                        <i class="fas fa-brain text-2xl"></i>
+                                    </div>
+                                    <div class="mr-4">
+                                        <h3 class="text-xl font-bold text-gray-900">الأعصاب</h3>
+                                        <p class="mt-3 text-gray-600 text-sm">
+                                            علاج اضطرابات الجهاز العصبي بما في ذلك الصداع المزمن، الصرع، وأمراض الأعصاب الطرفية.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="mt-6">
+                                    <a href="#" class="show-service-details text-blue-600 font-medium text-sm inline-flex items-center" data-service="neurology">
+                                        معرفة المزيد
+                                        <i class="fas fa-arrow-left mr-2 text-xs mt-0.5"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Service 3 -->
+                        <div class="service-card bg-white">
+                            <div class="px-6 py-8">
+                                <div class="flex items-start">
+                                    <div class="service-icon bg-yellow-100 text-yellow-600">
+                                        <i class="fas fa-bone text-2xl"></i>
+                                    </div>
+                                    <div class="mr-4">
+                                        <h3 class="text-xl font-bold text-gray-900">العظام</h3>
+                                        <p class="mt-3 text-gray-600 text-sm">
+                                            جراحات العظام والمفاصل، علاج الكسور، وإعادة التأهيل بمساعدة أحدث الأجهزة الطبية.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="mt-6">
+                                    <a href="#" class="show-service-details text-blue-600 font-medium text-sm inline-flex items-center" data-service="orthopedics">
+                                        معرفة المزيد
+                                        <i class="fas fa-arrow-left mr-2 text-xs mt-0.5"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-12 text-center">
+                    <a href="#" class="goto-services inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-xl shadow-md text-white bg-blue-600 hover:bg-blue-700 transition duration-300">
+                        عرض جميع الخدمات
+                        <i class="fas fa-chevron-left mr-3"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Doctors Preview Section -->
+        <div class="py-16 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="section-title text-3xl font-extrabold text-gray-900">فريقنا الطبي</h2>
+                    <p class="mt-4 max-w-2xl text-xl text-gray-600 mx-auto">
+                        تعرف على أطبائنا المتخصصين ذوي الخبرة الواسعة في مختلف المجالات الطبية
+                    </p>
+                </div>
+
+                <div class="mt-12">
+                    <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                        <!-- Doctor 1 -->
+                        <div class="doctor-card bg-white">
+                            <div class="relative pb-48 overflow-hidden">
+                                <img class="absolute inset-0 h-full w-full object-cover" src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGRvY3RvcnxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60" alt="الدكتور أحمد محمد">
+                                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4">
+                                    <h3 class="text-xl font-bold text-white">د. ايمان محمد</h3>
+                                    <p class="text-sm text-blue-300">استشاري أمراض القلب</p>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex text-yellow-400">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star-half-alt"></i>
+                                    </div>
+                                   <!-- <span class="mr-2 text-sm text-gray-600">4.7 (128 تقييم)</span>-->
+                                </div>
+                                <div class="mt-4 flex justify-between items-center">
+                                    <span class="text-sm text-gray-500"><i class="fas fa-briefcase mr-1"></i> 15 سنة خبرة</span>
+                                    <button class="goto-booking text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition duration-300">
+                                        احجز موعد
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Doctor 2 -->
+                        <div class="doctor-card bg-white">
+                            <div class="relative pb-48 overflow-hidden">
+                                <img class="absolute inset-0 h-full w-full object-cover" src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGRvY3RvcnxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60" alt="الدكتورة سارة عبدالله">
+                                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4">
+                                    <h3 class="text-xl font-bold text-white">د.مزمل علي عثمان   </h3>
+                                    <p class="text-sm text-blue-300">استشارية جراحة العظام</p>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex text-yellow-400">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                  <!--  <span class="mr-2 text-sm text-gray-600">5.0 (94 تقييم)</span>-->
+                                </div>
+                                <div class="mt-4 flex justify-between items-center">
+                                    <span class="text-sm text-gray-500"><i class="fas fa-briefcase mr-1"></i> 12 سنة خبرة</span>
+                                    <button class="goto-booking text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition duration-300">
+                                        احجز موعد
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Doctor 3 -->
+                        <div class="doctor-card bg-white">
+                            <div class="relative pb-48 overflow-hidden">
+                                <img class="absolute inset-0 h-full w-full object-cover" src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGRvY3RvcnxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60" alt="الدكتور خالد إبراهيم">
+                                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4">
+                                    <h3 class="text-xl font-bold text-white">د.الفاضل الجراح </h3>
+                                    <p class="text-sm text-blue-300">استشاري طب الأعصاب</p>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex text-yellow-400">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="far fa-star"></i>
+                                    </div>
+                                  <!--  <span class="mr-2 text-sm text-gray-600">4.2 (76 تقييم)</span>-->
+                                </div>
+                                <div class="mt-4 flex justify-between items-center">
+                                    <span class="text-sm text-gray-500"><i class="fas fa-briefcase mr-1"></i> 18 سنة خبرة</span>
+                                    <button class="goto-booking text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition duration-300">
+                                        احجز موعد
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-12 text-center">
+                        <a href="#" class="goto-doctors inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-xl shadow-md text-white bg-blue-600 hover:bg-blue-700 transition duration-300">
+                            عرض جميع الأطباء
+                            <i class="fas fa-chevron-left mr-3"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Hospital Section in Home Page -->
+        <div class="py-16 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="lg:grid lg:grid-cols-2 lg:gap-12 items-center">
+                    <div class="relative">
+                        <img class="rounded-2xl shadow-xl w-full" src="https://images.unsplash.com/photo-1530026186672-2cd00ffc50fe?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="مستشفى الشفاء">
+                        <div class="absolute -bottom-5 -right-5 bg-blue-600 text-white p-5 rounded-xl shadow-lg">
+                            <p class="text-2xl font-bold">15+</p>
+                            <p class="text-sm">سنة من الخبرة</p>
+                        </div>
+                    </div>
+                    <div class="mt-12 lg:mt-0">
+                        <h2 class="text-3xl font-extrabold text-gray-900">عن مستشفى  .........</h2>ء</h2>
+                        <p class="mt-6 text-lg text-gray-600">
+                            مستشفى .......... هي مؤسسة طبية رائدة تقدم خدمات صحية متكاملة بمعايير عالمية. نلتزم بتقديم رعاية صحية استثنائية من خلال فريق طبي متخصص وأحدث التقنيات الطبية.
+                        </p>
+                        <div class="mt-8">
+                            <div class="flex items-center mt-4">
+                                <i class="fas fa-check-circle text-green-500 text-xl"></i>
+                                <span class="mr-3 text-gray-700 font-medium">اعتماد دولي من JCI</span>
+                            </div>
+                            <div class="flex items-center mt-4">
+                                <i class="fas fa-check-circle text-green-500 text-xl"></i>
+                                <span class="mr-3 text-gray-700 font-medium">أحدث الأجهزة والتقنيات الطبية</span>
+                            </div>
+                            <div class="flex items-center mt-4">
+                                <i class="fas fa-check-circle text-green-500 text-xl"></i>
+                                <span class="mr-3 text-gray-700 font-medium">فريق طبي على أعلى مستوى من الخبرة</span>
+                            </div>
+                            <div class="flex items-center mt-4">
+                                <i class="fas fa-check-circle text-green-500 text-xl"></i>
+                                <span class="mr-3 text-gray-700 font-medium">بيئة علاجية نظيفة وآمنة</span>
+                            </div>
+                        </div>
+                        <div class="mt-8">
+                            <a href="#" class="goto-about inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-xl shadow-md text-white bg-blue-600 hover:bg-blue-700 transition duration-300">
+                                المزيد عن المستشفى
+                                <i class="fas fa-chevron-left mr-3"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Process Section -->
+        <div class="py-16 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="section-title text-3xl font-extrabold text-gray-900">كيفية حجز موعد</h2>
+                    <p class="mt-4 max-w-2xl text-xl text-gray-600 mx-auto">
+                        عملية حجز الموعد بسيطة وسهلة وتتم في خطوات قليلة
+                    </p>
+                </div>
+
+                <div class="mt-16">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="step-card bg-white p-6">
+                            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xl mb-4">
+                                1
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900">اختر التخصص الطبي</h3>
+                            <p class="mt-3 text-gray-600">
+                                اختر من بين التخصصات الطبية المتاحة لدينا أو استخدم مساعد الذكاء الاصطناعي لمساعدتك في الاختيار
+                            </p>
+                        </div>
+                        
+                        <div class="step-card bg-white p-6">
+                            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xl mb-4">
+                                2
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900">اختر الطبيب</h3>
+                            <p class="mt-3 text-gray-600">
+                                تصفح قائمة الأطباء المتخصصين واختر الطبيب الذي تفضله بناءً على الخبرة والتقييمات
+                            </p>
+                        </div>
+                        
+                        <div class="step-card bg-white p-6">
+                            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xl mb-4">
+                                3
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900">حدد الموعد</h3>
+                            <p class="mt-3 text-gray-600">
+                                اختر التاريخ والوقت المناسبين لك من بين المواعيد المتاحة للطبيب
+                            </p>
+                        </div>
+                        
+                        <div class="step-card bg-white p-6">
+                            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xl mb-4">
+                                4
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900">تأكيد الحجز</h3>
+                            <p class="mt-3 text-gray-600">
+                                أدخل معلوماتك الشخصية واحصل على رقم الحجز وتأكيد عبر البريد الإلكتروني والرسائل النصية
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Assistant Section -->
+        <div class="py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="ai-section p-8">
+                    <div class="lg:grid lg:grid-cols-2 lg:gap-12 items-center">
+                        <div>
+                            <h2 class="text-3xl font-bold text-white">مساعد الذكاء الاصطناعي</h2>
+                            <p class="mt-4 text-lg text-blue-100">
+                                ليس متأكدًا من التخصص الطبي الذي تحتاجه؟ مساعدنا الذكي يمكنه مساعدتك في تحديد التخصص المناسب بناءً على الأعراض التي تعاني منها.
+                            </p>
+                            <div class="mt-8">
+                                <button class="bg-white text-blue-600 px-8 py-4 rounded-xl font-bold hover:bg-blue-50 transition duration-300 flex items-center">
+                                    تحدث مع المساعد الآن
+                                    <i class="fas fa-robot mr-3 text-xl"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mt-12 lg:mt-0">
+                            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-1 border border-white/20">
+                                <img class="rounded-xl w-full" src="https://images.unsplash.com/photo-1571171637578-41bc2dd41cd2?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="مساعد الذكاء الاصطناعي">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Services Page -->
+    <div id="services" class="page">
+        <div class="py-16 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="section-title text-3xl font-extrabold text-gray-900">خدماتنا الطبية</h2>
+                    <p class="mt-4 max-w-2xl text-xl text-gray-600 mx-auto">
+                        نقدم مجموعة واسعة من الخدمات الطبية المتخصصة لتلبية جميع احتياجاتك الصحية
+                    </p>
+                </div>
+
+                <div class="mt-12">
+                    <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                        <!-- Service 1 -->
+                        <div class="service-card bg-white">
+                            <div class="px-6 py-8">
+                                <div class="flex items-start">
+                                    <div class="service-icon bg-blue-100 text-blue-600">
+                                        <i class="fas fa-heartbeat text-2xl"></i>
+                                    </div>
+                                    <div class="mr-4">
+                                        <h3 class="text-xl font-bold text-gray-900">أمراض القلب</h3>
+                                        <p class="mt-3 text-gray-600 text-sm">
+                                            تشخيص وعلاج أمراض القلب والأوعية الدموية مع أحدث التقنيات وأفضل الأطباء المتخصصين.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="mt-6">
+                                    <a href="#" class="show-service-details text-blue-600 font-medium text-sm inline-flex items-center" data-service="cardiology">
+                                        معرفة المزيد
+                                        <i class="fas fa-arrow-left mr-2 text-xs mt-0.5"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Service 2 -->
+                        <div class="service-card bg-white">
+                            <div class="px-6 py-8">
+                                <div class="flex items-start">
+                                    <div class="service-icon bg-green-100 text-green-600">
+                                        <i class="fas fa-brain text-2xl"></i>
+                                    </div>
+                                    <div class="mr-4">
+                                        <h3 class="text-xl font-bold text-gray-900">الأعصاب</h3>
+                                        <p class="mt-3 text-gray-600 text-sm">
+                                            علاج اضطرابات الجهاز العصبي بما في ذلك الصداع المزمن، الصرع، وأمراض الأعصاب الطرفية.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="mt-6">
+                                    <a href="#" class="show-service-details text-blue-600 font-medium text-sm inline-flex items-center" data-service="neurology">
+                                        معرفة المزيد
+                                        <i class="fas fa-arrow-left mr-2 text-xs mt-0.5"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Service 3 -->
+                        <div class="service-card bg-white">
+                            <div class="px-6 py-8">
+                                <div class="flex items-start">
+                                    <div class="service-icon bg-yellow-100 text-yellow-600">
+                                        <i class="fas fa-bone text-2xl"></i>
+                                    </div>
+                                    <div class="mr-4">
+                                        <h3 class="text-xl font-bold text-gray-900">العظام</h3>
+                                        <p class="mt-3 text-gray-600 text-sm">
+                                            جراحات العظام والمفاصل، علاج الكسور، وإعادة التأهيل بمساعدة أحدث الأجهزة الطبية.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="mt-6">
+                                    <a href="#" class="show-service-details text-blue-600 font-medium text-sm inline-flex items-center" data-service="orthopedics">
+                                        معرفة المزيد
+                                        <i class="fas fa-arrow-left mr-2 text-xs mt-0.5"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Service 4 -->
+                        <div class="service-card bg-white">
+                            <div class="px-6 py-8">
+                                <div class="flex items-start">
+                                    <div class="service-icon bg-red-100 text-red-600">
+                                        <i class="fas fa-eye text-2xl"></i>
+                                    </div>
+                                    <div class="mr-4">
+                                        <h3 class="text-xl font-bold text-gray-900">العيون</h3>
+                                        <p class="mt-3 text-gray-600 text-sm">
+                                            فحوصات العيون الشاملة، جراحات الليزك، وعلاج أمراض الشبكية والجلوكوما.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="mt-6">
+                                    <a href="#" class="show-service-details text-blue-600 font-medium text-sm inline-flex items-center" data-service="ophthalmology">
+                                        معرفة المزيد
+                                        <i class="fas fa-arrow-left mr-2 text-xs mt-0.5"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Service 5 -->
+                        <div class="service-card bg-white">
+                            <div class="px-6 py-8">
+                                <div class="flex items-start">
+                                    <div class="service-icon bg-purple-100 text-purple-600">
+                                        <i class="fas fa-tooth text-2xl"></i>
+                                    </div>
+                                    <div class="mr-4">
+                                        <h3 class="text-xl font-bold text-gray-900">الأسنان</h3>
+                                        <p class="mt-3 text-gray-600 text-sm">
+                                            علاجات تجميل الأسنان، زراعة الأسنان، و علاج اللثة بأحدث التقنيات العالمية.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="mt-6">
+                                    <a href="#" class="show-service-details text-blue-600 font-medium text-sm inline-flex items-center" data-service="dentistry">
+                                        معرفة المزيد
+                                        <i class="fas fa-arrow-left mr-2 text-xs mt-0.5"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Service 6 -->
+                        <div class="service-card bg-white">
+                            <div class="px-6 py-8">
+                                <div class="flex items-start">
+                                    <div class="service-icon bg-pink-100 text-pink-600">
+                                        <i class="fas fa-baby text-2xl"></i>
+                                    </div>
+                                    <div class="mr-4">
+                                        <h3 class="text-xl font-bold text-gray-900">الأطفال</h3>
+                                        <p class="mt-3 text-gray-600 text-sm">
+                                            رعاية صحية متكاملة للأطفال من الولادة حتى المراهقة مع أطباء متخصصين في طب الأطفال.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="mt-6">
+                                    <a href="#" class="show-service-details text-blue-600 font-medium text-sm inline-flex items-center" data-service="pediatrics">
+                                        معرفة المزيد
+                                        <i class="fas fa-arrow-left mr-2 text-xs mt-0.5"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctors Page -->
+    <div id="doctors" class="page">
+        <div class="py-16 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="section-title text-3xl font-extrabold text-gray-900">فريقنا الطبي</h2>
+                    <p class="mt-4 max-w-2xl text-xl text-gray-600 mx-auto">
+                        تعرف على أطبائنا المتخصصين ذوي الخبرة الواسعة في مختلف المجالات الطبية
+                    </p>
+                </div>
+
+                <div class="mt-12">
+                    <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                        <!-- Doctor 1 -->
+                        <div class="doctor-card bg-white">
+                            <div class="relative pb-48 overflow-hidden">
+                                <img class="absolute inset-0 h-full w-full object-cover" src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGRvY3RvcnxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60" alt="الدكتور أحمد محمد">
+                                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4">
+                                    <h3 class="text-xl font-bold text-white">د. ايمان محمد</h3>
+                                    <p class="text-sm text-blue-300">استشاري أمراض القلب</p>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex text-yellow-400">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star-half-alt"></i>
+                                    </div>
+                                   <!-- <span class="mr-2 text-sm text-gray-600">4.7 (128 تقييم)</span>-->
+                                </div>
+                                <p class="mt-3 text-gray-600 text-sm">
+                                    حاصل على البورد الأمريكي في أمراض القلب، متخصص في قسطرة القلب والشرايين التاجية.
+                                </p>
+                                <div class="mt-4 flex justify-between items-center">
+                                    <span class="text-sm text-gray-500"><i class="fas fa-briefcase mr-1"></i> 15 سنة خبرة</span>
+                                    <button class="goto-booking text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition duration-300">
+                                        احجز موعد
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Doctor 2 -->
+                        <div class="doctor-card bg-white">
+                            <div class="relative pb-48 overflow-hidden">
+                                <img class="absolute inset-0 h-full w-full object-cover" src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGR0b3J8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60" alt="الدكتورة سارة عبدالله">
+                                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4">
+                                    <h3 class="text-xl font-bold text-white">د.مزمل علي عتمان </h3>
+                                    <p class="text-sm text-blue-300">استشارية جراحة العظام</p>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex text-yellow-400">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                  <!--  <span class="mr-2 text-sm text-gray-600">5.0 (94 تقييم)</span>-->
+                                </div>
+                                <p class="mt-3 text-gray-600 text-sm">
+                                    متخصصة في جراحات المفاصل والمناظير، حاصلة على شهادة الزمالة الألمانية في جراحة العظام.
+                                </p>
+                                <div class="mt-4 flex justify-between items-center">
+                                    <span class="text-sm text-gray-500"><i class="fas fa-briefcase mr-1"></i> 12 سنة خبرة</span>
+                                    <button class="goto-booking text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition duration-300">
+                                        احجز موعد
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Doctor 3 -->
+                        <div class="doctor-card bg-white">
+                            <div class="relative pb-48 overflow-hidden">
+                                <img class="absolute inset-0 h-full w-full object-cover" src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGRvY3RvcnxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60" alt="الدكتور خالد إبراهيم">
+                                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4">
+                                    <h3 class="text-xl font-bold text-white">د. الفاضل الجراح </h3>
+                                    <p class="text-sm text-blue-300">استشاري طب الأعصاب</p>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex text-yellow-400">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="far fa-star"></i>
+                                    </div>
+                                  <!--  <span class="mr-2 text-sm text-gray-600">4.2 (76 تقييم)</span>-->
+                                </div>
+                                <p class="mt-3 text-gray-600 text-sm">
+                                    متخصص في علاج الصرع والاضطرابات العصبية، حاصل على الزمالة البريطانية в طب الأعصاب.
+                                </p>
+                                <div class="mt-4 flex justify-between items-center">
+                                    <span class="text-sm text-gray-500"><i class="fas fa-briefcase mr-1"></i> 18 سنة خبرة</span>
+                                    <button class="goto-booking text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition duration-300">
+                                        احجز موعد
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Doctor 4 -->
+                        <div class="doctor-card bg-white">
+                            <div class="relative pb-48 overflow-hidden">
+                                <img class="absolute inset-0 h-full w-full object-cover" src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGRvY3RvcnxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60" alt="الدكتورة لمى التميمي">
+                                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4">
+                                    <h3 class="text-xl font-bold text-white">د.مصطفي</h3>
+                                    <p class="text-sm text-blue-300">استشارية طب العيون</p>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex text-yellow-400">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                  <!--  <span class="mr-2 text-sm text-gray-600">4.9 (142 تقييم)</span>-->
+                                </div>
+                                <p class="mt-3 text-gray-600 text-sm">
+                                        متخصصة في جراحات الليزك وعلاج أمراض الشبكية، حاصلة على البورد الأمريكي في طب العيون.
+                                    </p>
+                                    <div class="mt-4 flex justify-between items-center">
+                                        <span class="text-sm text-gray-500"><i class="fas fa-briefcase mr-1"></i> 14 سنة خبرة</span>
+                                        <button class="goto-booking text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition duration-300">
+                                            احجز موعد
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Doctor 5 -->
+                            <div class="doctor-card bg-white">
+                                <div class="relative pb-48 overflow-hidden">
+                                    <img class="absolute inset-0 h-full w-full object-cover" src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGRvY3RvcnxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60" alt="الدكتور وليد حسن">
+                                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4">
+                                        <h3 class="text-xl font-bold text-white"]>د.ايات عزالدين</h3>
+                                        <p class="text-sm text-blue-300">استشاري طب الأطفال</p>
+                                    </div>
+                                </div>
+                                <div class="p-5">
+                                    <div class="flex items-center">
+                                        <div class="flex text-yellow-400">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star-half-alt"></i>
+                                        </div>
+                                       <!-- <span class="mr-2 text-sm text-gray-600">4.8 (167 تقييم)</span>-->
+                                    </div>
+                                    <p class="mt-3 text-gray-600 text-sm">
+                                        متخصص في أمراض الأطفال حديثي الولادة، حاصل على الزمالة الكندية في طب الأطفال.
+                                    </p>
+                                    <div class="mt-4 flex justify-between items-center">
+                                        <span class="text-sm text-gray-500"><i class="fas fa-briefcase mr-1"></i> 16 سنة خبرة</span>
+                                        <button class="goto-booking text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition duration-300">
+                                            احجز موعد
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Doctor 6 -->
+                            <div class="doctor-card bg-white">
+                                <div class="relative pb-48 overflow-hidden">
+                                    <img class="absolute inset-0 h-full w-full object-cover" src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGRvY3RvcnxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60" alt="الدكتورة نورة السعد">
+                                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4">
+                                        <h3 class="text-xl font-bold text-white">د. نورة السعد</h3>
+                                        <p class="text-sm text-blue-300">استشارية طب الأسنان</p>
+                                    </div>
+                                </div>
+                                <div class="p-5">
+                                    <div class="flex items-center">
+                                        <div class="flex text-yellow-400">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                        </div>
+                                      <!--  <span class="mr-2 text-sm text-gray-600">4.9 (89 تقييم)</span>-->
+                                    </div>
+                                    <p class="mt-3 text-gray-600 text-sm">
+                                        متخصصة في زراعة وتجميل الأسنان، حاصلة على الماجستير من جامعة هارفارد في طب الأسنان التجميلي.
+                                    </p>
+                                    <div class="mt-4 flex justify-between items-center">
+                                        <span class="text-sm text-gray-500"><i class="fas fa-briefcase mr-1"></i> 11 سنة خبرة</span>
+                                        <button class="goto-booking text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition duration-300">
+                                            احجز موعد
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-12 flex justify-center">
+                        <nav class="inline-flex rounded-md shadow">
+                            <a href="#" class="py-2 px-4 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 rounded-r-md">
+                                <span>السابق</span>
+                            </a>
+                            <a href="#" class="py-2 px-4 border border-gray-300 bg-blue-600 text-sm font-medium text-white hover:bg-blue-700">
+                                <span>1</span>
+                            </a>
+                            <a href="#" class="py-2 px-4 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span>2</span>
+                            </a>
+                            <a href="#" class="py-2 px-4 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span>3</span>
+                            </a>
+                            <a href="#" class="py-2 px-4 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 rounded-l-md">
+                                <span>التالي</span>
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Page -->
+        <div id="booking" class="page">
+            <div class="py-16 bg-gray-50">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-12">
+                        <h2 class="section-title text-3xl font-extrabold text-gray-900">حجز موعد جديد</h2>
+                        <p class="mt-4 max-w-2xl text-xl text-gray-600 mx-auto">
+                            اتبع الخطوات التالية لإكمال عملية الحجز
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden mb-12">
+                        <div class="bg-blue-600 px-8 py-6">
+                            <h3 class="text-2xl font-bold text-white">خطوات الحجز</h3>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between mb-8">
+                                <div class="step flex-1 text-center">
+                                    <div class="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center mx-auto mb-2">1</div>
+                                    <p class="text-sm font-medium text-blue-600">اختر التخصص</p>
+                                </div>
+                                <div class="step flex-1 text-center">
+                                    <div class="w-10 h-10 bg-gray-200 text-gray-500 rounded-full flex items-center justify-center mx-auto mb-2">2</div>
+                                    <p class="text-sm font-medium text-gray-500">اختر الطبيب</p>
+                                </div>
+                                <div class="step flex-1 text-center">
+                                    <div class="w-10 h-10 bg-gray-200 text-gray-500 rounded-full flex items-center justify-center mx-auto mb-2">3</div>
+                                    <p class="text-sm font-medium text-gray-500">حدد الموعد</p>
+                                </div>
+                                <div class="step flex-1 text-center">
+                                    <div class="w-10 h-10 bg-gray-200 text-gray-500 rounded-full flex items-center justify-center mx-auto mb-2">4</div>
+                                    <p class="text-sm font-medium text-gray-500">المعلومات الشخصية</p>
+                                </div>
+                                <div class="step flex-1 text-center">
+                                    <div class="w-10 h-10 bg-gray-200 text-gray-500 rounded-full flex items-center justify-center mx-auto mb-2">5</div>
+                                    <p class="text-sm font-medium text-gray-500">التأكيد</p>
+                                </div>
+                            </div>
+
+                            <!-- Step 1: Specialty Selection -->
+                            <div id="step-1" class="step-content">
+                                <h4 class="text-lg font-medium text-gray-900 mb-4">اختر التخصص الطبي</h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="specialty-option border border-gray-200 rounded-lg p-4 cursor-pointer hover:border-blue-500 transition duration-200" data-specialty="أمراض القلب">
+                                        <div class="flex items-center">
+                                            <div class="bg-blue-100 p-2 rounded-lg mr-3">
+                                                <i class="fas fa-heartbeat text-blue-600"></i>
+                                            </div>
+                                            <div>
+                                                <h5 class="font-medium text-gray-900">أمراض القلب</h5>
+                                                <p class="text-sm text-gray-500">50 طبيب متاح</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="specialty-option border border-gray-200 rounded-lg p-4 cursor-pointer hover:border-blue-500 transition duration-200" data-specialty="الأعصاب">
+                                        <div class="flex items-center">
+                                            <div class="bg-green-100 p-2 rounded-lg mr-3">
+                                                <i class="fas fa-brain text-green-600"></i>
+                                            </div>
+                                            <div>
+                                                <h5 class="font-medium text-gray-900">الأعصاب</h5>
+                                                <p class="text-sm text-gray-500">32 طبيب متاح</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="specialty-option border border-gray-200 rounded-lg p-4 cursor-pointer hover:border-blue-500 transition duration-200" data-specialty="العظام">
+                                        <div class="flex items-center">
+                                            <div class="bg-yellow-100 p-2 rounded-lg mr-3">
+                                                <i class="fas fa-bone text-yellow-600"></i>
+                                            </div>
+                                            <div>
+                                                <h5 class="font-medium text-gray-900">العظام</h5>
+                                                <p class="text-sm text-gray-500">45 طبيب متاح</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="specialty-option border border-gray-200 rounded-lg p-4 cursor-pointer hover:border-blue-500 transition duration-200" data-specialty="العيون">
+                                        <div class="flex items-center">
+                                            <div class="bg-red-100 p-2 rounded-lg mr-3">
+                                                <i class="fas fa-eye text-red-600"></i>
+                                            </div>
+                                            <div>
+                                                <h5 class="font-medium text-gray-900">العيون</h5>
+                                                <p class="text-sm text-gray-500">28 طبيب متاح</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-8 flex justify-end">
+                                    <button class="next-step bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition duration-300">
+                                        التالي
+                                        <i class="fas fa-arrow-left mr-2"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Step 2: Doctor Selection -->
+                            <div id="step-2" class="step-content hidden">
+                                <h4 class="text-lg font-medium text-gray-900 mb-4">اختر الطبيب</h4>
+                                <div class="space-y-4">
+                                    <div class="doctor-option border border-gray-200 rounded-lg p-4 cursor-pointer hover:border-blue-500 transition duration-200" data-doctor="د. أحمد محمد" data-price="250">
+                                        <div class="flex items-center">
+                                            <img class="h-16 w-16 rounded-full object-cover mr-4" src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGRvY3RvcnxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60" alt="الدكتور أحمد محمد">
+                                            <div class="flex-1">
+                                                <h5 class="font-medium text-gray-900">د. ايمان محمد</h5>
+                                                <p class="text-sm text-gray-500">استشاري أمراض القلب</p>
+                                                <div class="flex items-center mt-1">
+                                                    <div class="flex text-yellow-400">
+                                                        <i class="fas fa-star"></i>
+                                                        <i class="fas fa-star"></i>
+                                                        <i class="fas fa-star"></i>
+                                                        <i class="fas fa-star"></i>
+                                                        <i class="fas fa-star-half-alt"></i>
+                                                    </div>
+                                                    <!--<span class="mr-2 text-sm text-gray-600">4.7 (128 تقييم)</span>-->
+                                                </div>
+                                            </div>
+                                            <div class="text-left">
+                                                <p class="text-sm font-medium text-gray-900">السعر:14 الف ج.س</p>
+                                                <p class="text-sm text-gray-500">مدة الكشف: 30 دقيقة</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="doctor-option border border-gray-200 rounded-lg p-4 cursor-pointer hover:border-blue-500 transition duration-200" data-doctor="د. وليد حسن" data-price="300">
+                                        <div class="flex items-center">
+                                            <img class="h-16 w-16 rounded-full object-cover mr-4" src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGRvY3RvcnxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60" alt="الدكتور وليد حسن">
+                                            <div class="flex-1">
+                                                <h5 class="font-medium text-gray-900">د. جسين  حسن</h5>
+                                                <p class="text-sm text-gray-500">استشاري أمراض القلب</p>
+                                                <div class="flex items-center mt-1">
+                                                    <div class="flex text-yellow-400">
+                                                        <i class="fas fa-star"></i>
+                                                        <i class="fas fa-star"></i>
+                                                        <i class="fas fa-star"></i>
+                                                        <i class="fas fa-star"></i>
+                                                        <i class="fas fa-star"></i>
+                                                    </div>
+                                                   <!-- <span class="mr-2 text-sm text-gray-600">4.9 (95 تقييم)</span>-->
+                                                </div>
+                                            </div>
+                                            <div class="text-left">
+                                                <p class="text-sm font-medium text-gray-900">السعر: 15 الف ج.س</p>
+                                                <p class="text-sm text-gray-500">مدة الكشف: 45 دقيقة</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-8 flex justify-between">
+                                    <button class="prev-step bg-gray-200 hover:bg-gray-300 text-gray-800 px-6 py-2 rounded-lg transition duration-300">
+                                        <i class="fas fa-arrow-right mr-2"></i>
+                                        السابق
+                                    </button>
+                                    <button class="next-step bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition duration-300">
+                                        التالي
+                                        <i class="fas fa-arrow-left mr-2"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Step 3: Date and Time Selection -->
+                            <div id="step-3" class="step-content hidden">
+                                <h4 class="text-lg font-medium text-gray-900 mb-4">حدد الموعد</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">التاريخ</label>
+                                        <div class="mt-1 relative">
+                                            <input type="date" id="appointment-date" class="block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                        </div>
+                                        <div class="mt-4">
+                                            <h5 class="text-sm font-medium text-gray-700 mb-2">الأيام المتاحة</h5>
+                                            <div class="flex flex-wrap gap-2">
+                                                <span class="px-3 py-1 bg-blue-100 text-blue-800 text-sm font-medium rounded-full">السبت</span>
+                                                <span class="px-3 py-1 bg-blue-100 text-blue-800 text-sm font-medium rounded-full">الأحد</span>
+                                                <span class="px-3 py-1 bg-blue-100 text-blue-800 text-sm font-medium rounded-full">الاثنين</span>
+                                                <span class="px-3 py-1 bg-blue-100 text-blue-800 text-sm font-medium rounded-full">الثلاثاء</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">الوقت</label>
+                                        <div class="time-slots grid grid-cols-3 gap-2">
+                                            <div class="time-slot" data-time="09:00">09:00 ص</div>
+                                            <div class="time-slot" data-time="10:00">10:00 ص</div>
+                                            <div class="time-slot" data-time="11:00">11:00 ص</div>
+                                            <div class="time-slot" data-time="12:00">12:00 م</div>
+                                            <div class="time-slot" data-time="13:00">01:00 م</div>
+                                            <div class="time-slot unavailable">02:00 م</div>
+                                            <div class="time-slot" data-time="15:00">03:00 م</div>
+                                            <div class="time-slot" data-time="16:00">04:00 م</div>
+                                            <div class="time-slot unavailable">05:00 م</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-8 flex justify-between">
+                                    <button class="prev-step bg-gray-200 hover:bg-gray-300 text-gray-800 px-6 py-2 rounded-lg transition duration-300">
+                                        <i class="fas fa-arrow-right mr-2"></i>
+                                        السابق
+                                    </button>
+                                    <button class="next-step bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition duration-300">
+                                        التالي
+                                        <i class="fas fa-arrow-left mr-2"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Step 4: Personal Information -->
+                            <div id="step-4" class="step-content hidden">
+                                <h4 class="text-lg font-medium text-gray-900 mb-4">المعلومات الشخصية</h4>
+                                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                                    <div>
+                                        <label for="name" class="block text-sm font-medium text-gray-700 mb-2">الاسم الكامل</label>
+                                        <input type="text" id="name" name="name" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    <div>
+                                        <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">رقم الجوال</label>
+                                        <input type="tel" id="phone" name="phone" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    <div>
+                                        <label for="whatsapp" class="block text-sm font-medium text-gray-700 mb-2">رقم الواتساب <span class="text-red-500">*</span></label>
+                                        <input type="tel" id="whatsapp" name="whatsapp" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                                    </div>
+                                    <div>
+                                        <label for="age" class="block text-sm font-medium text-gray-700 mb-2">العمر</label>
+                                        <input type="number" id="age" name="age" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label for="email" class="block text-sm font-medium text-gray-700 mb-2">البريد الإلكتروني (اختياري)</label>
+                                        <input type="email" id="email" name="email" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                </div>
+                                <div class="mt-6">
+                                    <label for="notes" class="block text-sm font-medium text-gray-700 mb-2">ملاحظات (اختياري)</label>
+                                    <textarea id="notes" name="notes" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 py-2 px-3"></textarea>
+                                </div>
+                                <div class="mt-6 flex items-start">
+                                    <input id="terms" name="terms" type="checkbox" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded mt-1">
+                                    <label for="terms" class="mr-3 block text-sm text-gray-700">
+                                        أوافق على <a href="#" class="text-blue-600 hover:text-blue-500 font-medium">الشروط والأحكام</a> و <a href="#" class="text-blue-600 hover:text-blue-500 font-medium">سياسة الخصوصية</a>
+                                    </label>
+                                </div>
+                                <div class="mt-8 flex justify-between">
+                                    <button class="prev-step bg-gray-200 hover:bg-gray-300 text-gray-800 px-6 py-2 rounded-lg transition duration-300">
+                                        <i class="fas fa-arrow-right mr-2"></i>
+                                        السابق
+                                    </button>
+                                    <button class="next-step bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition duration-300">
+                                        التالي
+                                        <i class="fas fa-arrow-left mr-2"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                             Step 5: Confirmation 
+                            <div id="step-5" class="step-content hidden">
+                                <h4 class="text-lg font-medium text-gray-900 mb-4">تأكيد الحجز</h4>
+                                <div class="booking-summary">
+                                    <h5 class="font-medium text-gray-900 mb-4">ملخص الحجز</h5>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <p class="text-sm text-gray-600">التخصص</p>
+                                            <p class="font-medium" id="summary-specialty">أمراض القلب</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm text-gray-600">الطبيب</p>
+                                            <p class="font-medium" id="summary-doctor">د. أحمد محمد</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm text-gray-600">التاريخ</p>
+                                            <p class="font-medium" id="summary-date">السبت 15 أكتوبر 2023</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm text-gray-600">الوقت</p>
+                                            <p class="font-medium" id="summary-time">10:00 صباحاً</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm text-gray-600">المريض</p>
+                                            <p class="font-medium" id="summary-patient">محمد أحمد</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm text-gray-600">رقم الحجز</p>
+                                            <p class="font-medium" id="booking-reference">AM-20231015-1000</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm text-gray-600">التكلفة</p>
+                                            <p class="font-medium" id="summary-price">15 الف </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-8 flex justify-between">
+                                    <button class="prev-step bg-gray-200 hover:bg-gray-300 text-gray-800 px-6 py-2 rounded-lg transition duration-300">
+                                        <i class="fas fa-arrow-right mr-2"></i>
+                                        السابق
+                                    </button>
+                                    <button id="confirm-booking" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg transition duration-300">
+                                        تأكيد الحجز
+                                        <i class="fas fa-check mr-2"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Bookings Page -->
+        <div id="my-bookings" class="page">
+            <div class="py-16 bg-gray-50">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-12">
+                        <h2 class="section-title text-3xl font-extrabold text-gray-900">مواعيدي</h2>
+                        <p class="mt-4 max-w-2xl text-xl text-gray-600 mx-auto">
+                            إدارة مواعيدك الطبية وعرض سجل الحجوزات
+                        </p>
+                    </div>
+
+                    <div class="bg-white shadow rounded-lg overflow-hidden">
+                        <div class="bg-gray-50 px-4 py-5 border-b border-gray-200 sm:px-6">
+                            <h3 class="text-lg font-medium leading-6 text-gray-900">المواعيد القادمة</h3>
+                        </div>
+                        <ul id="upcoming-bookings" class="divide-y divide-gray-200">
+                            <!-- سيتم ملء هذا القسم ديناميكياً بالبيانات -->
+                        </ul>
+                    </div>
+
+                    <div class="mt-8 bg-white shadow rounded-lg overflow-hidden">
+                        <div class="bg-gray-50 px-4 py-5 border-b border-gray-200 sm:px-6">
+                            <h3 class="text-lg font-medium leading-6 text-gray-900">المواعيد السابقة</h3>
+                        </div>
+                        <ul id="past-bookings" class="divide-y divide-gray-200">
+                            <!-- سيتم ملء هذا القسم ديناميكياً بالبيانات -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Page -->
+        <div id="about" class="page">
+            <div class="py-16 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="lg:grid lg:grid-cols-2 lg:gap-12 items-center">
+                        <div class="relative">
+                            <img class="rounded-2xl shadow-xl w-full" src="https://images.unsplash.com/photo-1530026186672-2cd00ffc50fe?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="مستشفى ................">
+                            <div class="absolute -bottom-5 -right-5 bg-blue-600 text-white p-5 rounded-xl shadow-lg">
+                                <p class="text-2xl font-bold">15+</p>
+                                <p class="text-sm">سنة من الخبرة</p>
+                            </div>
+                        </div>
+                        <div class="mt-12 lg:mt-0">
+                            <h2 class="text-3xl font-extrabold text-gray-900">عن مستشفى ...........</h2>
+                            <p class="mt-6 text-lg text-gray-600">
+                                مستشفى ................. هي مؤسسة طبية رائدة تقدم خدمات صحية متكاملة بمعايير عالمية. نلتزم بتقديم رعاية صحية استثنائية  من خلال فريق طبي متخصص وأحدث التقنيات الطبية.
+                            </p>
+                            <div class="mt-8">
+                                <div class="flex items-center mt-4">
+                                    <i class="fas fa-check-circle text-green-500 text-xl"></i>
+                                    <span class="mr-3 text-gray-700 font-medium">اعتماد دولي من JCI</span>
+                                </div>
+                                <div class="flex items-center mt-4">
+                                    <i class="fas fa-check-circle text-green-500 text-xl"></i>
+                                    <span class="mr-3 text-gray-700 font-medium">أحدث الأجهزة والتقنيات الطبية</span>
+                                </div>
+                                <div class="flex items-center mt-4">
+                                    <i class="fas fa-check-circle text-green-500 text-xl"></i>
+                                    <span class="mr-3 text-gray-700 font-medium">فريق طبي على أعلى مستوى من الخبرة</span>
+                                </div>
+                                <div class="flex items-center mt-4">
+                                    <i class="fas fa-check-circle text-green-500 text-xl"></i>
+                                    <span class="mr-3 text-gray-700 font-medium">بيئة علاجية نظيفة وآمنة</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-16">
+                        <h2 class="text-2xl font-extrabold text-gray-900">رؤيتنا ورسالتنا</h2>
+                        <div class="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2">
+                            <div class="bg-blue-50 p-6 rounded-2xl">
+                                <div class="bg-blue-100 w-16 w-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-eye text-blue-600 text-2xl"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 text-center">رؤيتنا</h3>
+                                <p class="mt-4 text-gray-600 text-center">
+                                    أن نكون الوجهة الأولى للرعاية الصحية في المنطقة من خلال تقديم خدمات طبية متميزة تلبي أعلى المعايير العالمية.
+                                </p>
+                            </div>
+                            <div class="bg-green-50 p-6 rounded-2xl">
+                                <div class="bg-green-100 w-16 w-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-bullseye text-green-600 text-2xl"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 text-center">رسالتنا</h3>
+                                <p class="mt-4 text-gray-600 text-center">
+                                    تقديم رعاية صحية شاملة ومتميزة من خلال كوادر طبية مؤهلة وتقنيات متطورة، مع التركيز على راحة المريض ورضاه.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Section -->
+        <div class="py-16 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="lg:grid lg:grid-cols-2 lg:gap-12">
+                    <div>
+                        <h2 class="text-3xl font-extrabold text-gray-900">تواصل معنا</h2>
+                        <p class="mt-4 text-lg text-gray-600">
+                            لديك استفسار أو تحتاج إلى مساعدة؟ فريق الدعم لدينا متاح على مدار الساعة لمساعدتك.
+                        </p>
+                        <div class="mt-8">
+                            <div class="flex items-start p-4 bg-white rounded-xl shadow-sm">
+                                <div class="flex-shrink-0 bg-blue-100 rounded-lg p-3">
+                                    <i class="fas fa-map-marker-alt text-blue-600 text-xl"></i>
+                                </div>
+                                <div class="mr-4">
+                                    <h3 class="text-lg font-bold text-gray-900">العنوان</h3>
+                                    <p class="mt-1 text-gray-600">امدرمان شارع النص </p>
+                                </div>
+                            </div>
+                            <div class="flex items-start p-4 bg-white rounded-xl shadow-sm mt-4">
+                                <div class="flex-shrink-0 bg-blue-100 rounded-lg p-3">
+                                    <i class="fas fa-phone-alt text-blue-600 text-xl"></i>
+                                </div>
+                                <div class="mr-4">
+                                    <h3 class="text-lg font-bold text-gray-900">الهاتف</h3>
+                                    <p class="mt-1 text-gray-600">+249927695709</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start p-4 bg-white rounded-xl shadow-sm mt-4">
+                                <div class="flex-shrink-0 bg-blue-100 rounded-lg p-3">
+                                    <i class="fas fa-envelope text-blue-600 text-xl"></i>
+                                </div>
+                                <div class="mr-4">
+                                    <h3 class="text-lg font-bold text-gray-900">البريد الإلكتروني</h3>
+                                    <p class="mt-1 text-gray-600">@@@@@@@@@@@@@@@@@@@@@@@@@@@</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-12 lg:mt-0">
+                        <div class="bg-white py-8 px-8 rounded-2xl shadow-lg">
+                            <h3 class="text-xl font-bold text-gray-900">أرسل لنا رسالة</h3>
+                            <form class="mt-6" id="contact-form">
+                                <div>
+                                    <label for="full-name" class="block text-sm font-medium text-gray-700 mb-2">الاسم الكامل</label>
+                                    <input type="text" id="full-name" name="full-name" class="mt-1 block w-full py-3 px-4 border border-gray-300 bg-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                                </div>
+                                <div class="mt-6">
+                                    <label for="email" class="block text-sm font-medium text-gray-700 mb-2">البريد الإلكتروني</label>
+                                    <input type="email" id="email" name="email" class="mt-1 block w-full py-3 px-4 border border-gray-300 bg-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                                </div>
+                                <div class="mt-6">
+                                    <label for="message" class="block text-sm font-medium text-gray-700 mb-2">الرسالة</label>
+                                    <textarea id="message" name="message" rows="4" class="mt-1 block w-full border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 py-3 px-4" required></textarea>
+                                </div>
+                                <div class="mt-8">
+                                    <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-lg text-base font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-300">
+                                        إرسال الرسالة
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="bg-gray-800 text-white pt-16 pb-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-2 gap-10 md:grid-cols-4">
+                    <div>
+                        <div class="flex items-center">
+                            <div class="bg-blue-100 p-2 rounded-lg">
+                                <i class="fas fa-hospital text-blue-600 text-2xl"></i>
+                            </div>
+                            <span class="text-xl font-bold text-white mr-3">مستشفى ..........</span>
+                        </div>
+                        <p class="mt-4 text-gray-300 text-sm">
+                            نقدم رعاية صحية عالية الجودة باستخدام أحدث التقنيات وأفضل الكوادر الطبية المتخصصة لضمان راحة وشفاء مرضانا.
+                        </p>
+                        <div class="mt-6 flex space-x-4">
+                            <a href="#" class="text-gray-300 hover:text-white transition duration-300">
+                                <i class="fab fa-facebook-f text-xl"></i>
+                            </a>
+                            <a href="#" class="text-gray-300 hover:text-white transition duration-300">
+                                <i class="fab fa-twitter text-xl"></i>
+                            </a>
+                            <a href="#" class="text-gray-300 hover:text-white transition duration-300">
+                                <i class="fab fa-instagram text-xl"></i>
+                            </a>
+                            <a href="#" class="text-gray-300 hover:text-white transition duration-300">
+                                <i class="fab fa-youtube text-xl"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold tracking-wider uppercase mb-4">عن المستشفى</h3>
+                        <ul class="footer-links">
+                            <li><a href="#" class="text-gray-300">من نحن</a></li>
+                            <li><a href="#" class="text-gray-300">فريق العمل</a></li>
+                            <li><a href="#" class="text-gray-300">الأخبار والفعاليات</a></li>
+                            <li><a href="#" class="text-gray-300">الوظائف</a></li>
+                            <li><a href="#" class="text-gray-300">الشهادات والاعتمادات</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold tracking-wider uppercase mb-4">الخدمات</h3>
+                        <ul class="footer-links">
+                            <li><a href="#" class="text-gray-300">التخصصات الطبية</a></li>
+                            <li><a href="#" class="text-gray-300">الفحوصات الدورية</a></li>
+                            <li><a href="#" class="text-gray-300">الطوارئ</a></li>
+                            <li><a href="#" class="text-gray-300">الرعاية المنزلية</a></li>
+                            <li><a href="#" class="text-gray-300">الفحوصات المخبرية</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold tracking-wider uppercase mb-4">روابط سريعة</h3>
+                        <ul class="footer-links">
+                            <li><a href="#" class="text-gray-300">حجز موعد</a></li>
+                            <li><a href="#" class="text-gray-300">الأسئلة الشائعة</a></li>
+                            <li><a href="#" class="text-gray-300">الشروط والأحكام</a></li>
+                            <li><a href="#" class="text-gray-300">سياسة الخصوصية</a></li>
+                            <li><a href="#" class="text-gray-300">اتصل بنا</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="mt-16 border-t border-gray-700 pt-8 text-center">
+                    <p class="text-base text-gray-400">
+                        &copy; 2025 مستشفى ................... جميع الحقوق محفوظة.
+                    </p>
+                </div>
+            </div>
+        </footer>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                // Initialize the application
+                initApp();
+                
+                function initApp() {
+                    // Initialize navigation
+                    initNavigation();
+                    
+                    // Initialize booking process
+                    initBookingProcess();
+                    
+                    // Initialize specialty selection
+                    initSpecialtySelection();
+                    
+                    // Initialize doctor selection
+                    initDoctorSelection();
+                    
+                    // Initialize time slot selection
+                    initTimeSlotSelection();
+                    
+                    // Initialize form validation
+                    initFormValidation();
+                    
+                    // Initialize contact form
+                    initContactForm();
+                    
+                    // Initialize service details modal
+                    initServiceModal();
+                    
+                    // Initialize bookings display if on my-bookings page
+                    if (document.getElementById('my-bookings').classList.contains('active')) {
+                        displayBookings();
+                    }
+                }
+                
+                function initNavigation() {
+                    // Handle navigation clicks
+                    document.querySelectorAll('.nav-link').forEach(link => {
+                        link.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            const pageId = this.getAttribute('data-page');
+                            showPage(pageId);
+                            
+                            // Update active nav link
+                            document.querySelectorAll('.nav-link').forEach(navLink => {
+                                navLink.classList.remove('active');
+                            });
+                            this.classList.add('active');
+                            
+                            // If going to my-bookings page, refresh the bookings
+                            if (pageId === 'my-bookings') {
+                                displayBookings();
+                            }
+                        });
+                    });
+                    
+                    // Handle goto buttons
+                    document.querySelectorAll('.goto-booking').forEach(button => {
+                        button.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            showPage('booking');
+                            updateNavActive('booking');
+                        });
+                    });
+                    
+                    document.querySelectorAll('.goto-services').forEach(button => {
+                        button.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            showPage('services');
+                            updateNavActive('services');
+                        });
+                    });
+                    
+                    document.querySelectorAll('.goto-doctors').forEach(button => {
+                        button.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            showPage('doctors');
+                            updateNavActive('doctors');
+                        });
+                    });
+                    
+                    document.querySelectorAll('.goto-about').forEach(button => {
+                        button.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            showPage('about');
+                            updateNavActive('about');
+                        });
+                    });
+                }
+                
+                function showPage(pageId) {
+                    // Hide all pages
+                    document.querySelectorAll('.page').forEach(page => {
+                        page.classList.remove('active');
+                    });
+                    
+                    // Show the requested page
+                    document.getElementById(pageId).classList.add('active');
+                    
+                    // Scroll to top
+                    window.scrollTo(0, 0);
+                }
+                
+                function updateNavActive(pageId) {
+                    // Update active nav link
+                    document.querySelectorAll('.nav-link').forEach(navLink => {
+                        navLink.classList.remove('active');
+                        if (navLink.getAttribute('data-page') === pageId) {
+                            navLink.classList.add('active');
+                        }
+                    });
+                }
+                
+                function initBookingProcess() {
+                    const stepContents = document.querySelectorAll('.step-content');
+                    const steps = document.querySelectorAll('.step');
+                    let currentStep = 1;
+                    
+                    // Next step buttons
+                    document.querySelectorAll('.next-step').forEach(button => {
+                        button.addEventListener('click', function() {
+                            if (validateStep(currentStep)) {
+                                currentStep++;
+                                updateSteps(currentStep);
+                                
+                                // If moving to the confirmation step, update the summary
+                                if (currentStep === 5) {
+                                    updateBookingSummary();
+                                }
+                            }
+                        });
+                    });
+                    
+                    // Previous step buttons
+                    document.querySelectorAll('.prev-step').forEach(button => {
+                        button.addEventListener('click', function() {
+                            currentStep--;
+                            updateSteps(currentStep);
+                        });
+                    });
+                    
+                    // Confirm booking button
+                    document.getElementById('confirm-booking').addEventListener('click', function() {
+                        confirmBooking();
+                    });
+                    
+                    function updateSteps(step) {
+                        // Hide all step contents
+                        stepContents.forEach(content => {
+                            content.classList.add('hidden');
+                        });
+                        
+                        // Show current step content
+                        document.getElementById(`step-${step}`).classList.remove('hidden');
+                        
+                        // Update step indicators
+                        steps.forEach((indicator, index) => {
+                            const indicatorNumber = indicator.querySelector('div');
+                            if (index + 1 < step) {
+                                indicatorNumber.classList.remove('bg-gray-200', 'text-gray-500');
+                                indicatorNumber.classList.add('bg-green-500', 'text-white');
+                            } else if (index + 1 === step) {
+                                indicatorNumber.classList.remove('bg-gray-200', 'text-gray-500');
+                                indicatorNumber.classList.add('bg-blue-600', 'text-white');
+                            } else {
+                                indicatorNumber.classList.remove('bg-blue-600', 'text-white', 'bg-green-500');
+                                indicatorNumber.classList.add('bg-gray-200', 'text-gray-500');
+                            }
+                        });
+                    }
+                    
+                    function validateStep(step) {
+                        // Add validation logic for each step
+                        switch(step) {
+                            case 1:
+                                // Check if a specialty is selected
+                                const selectedSpecialty = document.querySelector('.specialty-option.selected');
+                                if (!selectedSpecialty) {
+                                    showNotification('يرجى اختيار التخصص الطبي', 'error');
+                                    return false;
+                                }
+                                return true;
+                            case 2:
+                                // Check if a doctor is selected
+                                const selectedDoctor = document.querySelector('.doctor-option.selected');
+                                if (!selectedDoctor) {
+                                    showNotification('يرجى اختيار الطبيب', 'error');
+                                    return false;
+                                }
+                                return true;
+                            case 3:
+                                // Check if date and time are selected
+                                const dateInput = document.getElementById('appointment-date');
+                                const selectedTime = document.querySelector('.time-slot.selected');
+                                if (!dateInput.value || !selectedTime) {
+                                    showNotification('يرجى اختيار التاريخ والوقت', 'error');
+                                    return false;
+                                }
+                                return true;
+                            case 4:
+                                // Validate personal information
+                                const nameInput = document.getElementById('name');
+                                const phoneInput = document.getElementById('phone');
+                                const whatsappInput = document.getElementById('whatsapp');
+                                const termsCheckbox = document.getElementById('terms');
+                                
+                                if (!nameInput.value.trim()) {
+                                    showNotification('يرجى إدخال الاسم الكامل', 'error');
+                                    return false;
+                                }
+                                
+                                if (!phoneInput.value.trim()) {
+                                    showNotification('يرجى إدخال رقم الجوال', 'error');
+                                    return false;
+                                }
+                                
+                                if (!whatsappInput.value.trim()) {
+                                    showNotification('يرجى إدخال رقم الواتساب', 'error');
+                                    return false;
+                                }
+                                
+                                if (!termsCheckbox.checked) {
+                                    showNotification('يرجى الموافقة على الشروط والأحكام', 'error');
+                                    return false;
+                                }
+                                
+                                return true;
+                            default:
+                                return true;
+                        }
+                    }
+                    
+                    function updateBookingSummary() {
+                        // Get selected values
+                        const selectedSpecialty = document.querySelector('.specialty-option.selected').getAttribute('data-specialty');
+                        const selectedDoctor = document.querySelector('.doctor-option.selected').getAttribute('data-doctor');
+                        const selectedPrice = document.querySelector('.doctor-option.selected').getAttribute('data-price');
+                        const selectedDate = document.getElementById('appointment-date').value;
+                        const selectedTime = document.querySelector('.time-slot.selected').getAttribute('data-time');
+                        const patientName = document.getElementById('name').value;
+                        
+                        // Format date
+                        const dateObj = new Date(selectedDate);
+                        const formattedDate = dateObj.toLocaleDateString('ar-SA', {
+                            weekday: 'long',
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                        });
+                        
+                        // Format time
+                        const timeParts = selectedTime.split(':');
+                        let hours = parseInt(timeParts[0]);
+                        const minutes = timeParts[1];
+                        const ampm = hours >= 12 ? 'م' : 'ص';
+                        hours = hours % 12;
+                        hours = hours ? hours : 12; // the hour '0' should be '12'
+                        const formattedTime = `${hours}:${minutes} ${ampm}`;
+                        
+                        // Update summary
+                        document.getElementById('summary-specialty').textContent = selectedSpecialty;
+                        document.getElementById('summary-doctor').textContent = selectedDoctor;
+                        document.getElementById('summary-date').textContent = formattedDate;
+                        document.getElementById('summary-time').textContent = formattedTime;
+                        document.getElementById('summary-patient').textContent = patientName;
+                        document.getElementById('summary-price').textContent = `${selectedPrice} ر.س`;
+                        
+                        // Generate booking reference
+                        const bookingReference = generateBookingReference();
+                        document.getElementById('booking-reference').textContent = bookingReference;
+                    }
+                    
+                    function confirmBooking() {
+                        // جمع بيانات الحجز من النموذج
+                        const selectedSpecialty = document.querySelector('.specialty-option.selected').getAttribute('data-specialty');
+                        const selectedDoctor = document.querySelector('.doctor-option.selected').getAttribute('data-doctor');
+                        const selectedPrice = document.querySelector('.doctor-option.selected').getAttribute('data-price');
+                        const selectedDate = document.getElementById('appointment-date').value;
+                        const selectedTime = document.querySelector('.time-slot.selected').getAttribute('data-time');
+                        
+                        const bookingData = {
+                            specialty: selectedSpecialty,
+                            doctor: selectedDoctor,
+                            date: selectedDate,
+                            time: selectedTime,
+                            patientName: document.getElementById('name').value,
+                            phone: document.getElementById('phone').value,
+                            whatsapp: document.getElementById('whatsapp').value,
+                            age: document.getElementById('age').value,
+                            email: document.getElementById('email').value,
+                            notes: document.getElementById('notes').value,
+                            price: selectedPrice,
+                            bookingReference: document.getElementById('booking-reference').textContent
+                        };
+                        
+                        // حفظ الحجز
+                        saveBooking(bookingData);
+                        
+                        // توليد رقم الحجز
+                        const bookingReference = generateBookingReference();
+                        
+                        // عرض رسالة النجاح
+                        showNotification('تم حجز الموعد بنجاح! رقم الحجز: ' + bookingReference, 'success');
+                        
+                        // الانتقال إلى صفحة المواعيد بعد تأخير
+                        setTimeout(() => {
+                            showPage('my-bookings');
+                            updateNavActive('my-bookings');
+                            displayBookings(); // عرض الحجوزات
+                        }, 3000);
+                    }
+                    
+                    function generateBookingReference() {
+                        const now = new Date();
+                        const datePart = now.toISOString().slice(0, 10).replace(/-/g, '');
+                        const timePart = now.getHours().toString().padStart(2, '0') + 
+                                         now.getMinutes().toString().padStart(2, '0');
+                        const randomPart = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+                        
+                        return `AM-${datePart}-${timePart}-${randomPart}`;
+                    }
+                }
+                
+                // دالة لحفظ الحجز في localStorage
+                function saveBooking(bookingData) {
+                    let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+                    bookingData.id = Date.now(); // إضافة معرف فريد
+                    bookingData.createdAt = new Date().toISOString();
+                    bookingData.status = 'confirmed';
+                    bookings.push(bookingData);
+                    localStorage.setItem('bookings', JSON.stringify(bookings));
+                    return bookingData;
+                }
+                
+                // دالة لتحميل الحجوزات من localStorage
+                function loadBookings() {
+                    return JSON.parse(localStorage.getItem('bookings')) || [];
+                }
+                
+                // دالة لعرض الحجوزات في صفحة "مواعيدي"
+                function displayBookings() {
+                    const bookings = loadBookings();
+                    const upcomingContainer = document.getElementById('upcoming-bookings');
+                    const pastContainer = document.getElementById('past-bookings');
+                    
+                    // تفريغ الحاويات أولاً
+                    upcomingContainer.innerHTML = '';
+                    pastContainer.innerHTML = '';
+                    
+                    const now = new Date();
+                    
+                    if (bookings.length === 0) {
+                        upcomingContainer.innerHTML = `
+                            <li class="px-4 py-8 text-center">
+                                <i class="fas fa-calendar-times text-4xl text-gray-300 mb-4"></i>
+                                <p class="text-gray-500">لا توجد مواعيد حالية</p>
+                                <a href="#" class="goto-booking mt-4 inline-block text-blue-600 hover:text-blue-800">احجز موعدك الآن</a>
+                            </li>
+                        `;
+                        pastContainer.innerHTML = `
+                            <li class="px-4 py-8 text-center">
+                                <i class="fas fa-history text-4xl text-gray-300 mb-4"></i>
+                                <p class="text-gray-500">لا توجد مواعيد سابقة</p>
+                            </li>
+                        `;
+                        return;
+                    }
+                    
+                    bookings.forEach(booking => {
+                        const bookingDate = new Date(booking.date);
+                        const isPast = bookingDate < now;
+                        
+                        // تنسيق التاريخ
+                        const formattedDate = bookingDate.toLocaleDateString('ar-SA', {
+                            weekday: 'long',
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                        });
+                        
+                        // تنسيق الوقت
+                        const timeParts = booking.time.split(':');
+                        let hours = parseInt(timeParts[0]);
+                        const minutes = timeParts[1];
+                        const ampm = hours >= 12 ? 'م' : 'ص';
+                        hours = hours % 12;
+                        hours = hours ? hours : 12;
+                        const formattedTime = `${hours}:${minutes} ${ampm}`;
+                        
+                        const bookingItem = `
+                            <li class="px-4 py-4 sm:px-6">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <div class="ml-4">
+                                            <div class="flex items-center">
+                                                <h4 class="text-sm font-medium text-blue-600">${booking.doctor}</h4>
+                                                <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                                    ${booking.specialty}
+                                                </span>
+                                            </div>
+                                            <p class="text-sm text-gray-500">${formattedDate} - ${formattedTime}</p>
+                                            <p class="text-sm text-gray-500">المريض: ${booking.patientName}</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-col items-end">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${isPast ? 'bg-gray-100 text-gray-800' : 'bg-green-100 text-green-800'}">
+                                            ${isPast ? 'منتهي' : 'مؤكد'}
+                                        </span>
+                                        <p class="mt-1 text-sm font-medium text-gray-900">${booking.price} ر.س</p>
+                                    </div>
+                                </div>
+                                <div class="mt-2 flex justify-end space-x-3">
+                                    ${!isPast ? `
+                                    <button class="cancel-booking inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" data-id="${booking.id}">
+                                        إلغاء الموعد
+                                    </button>
+                                    <button class="edit-booking inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700" data-id="${booking.id}">
+                                        تعديل الموعد
+                                    </button>
+                                    ` : `
+                                    <button class="rebook inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700" data-id="${booking.id}">
+                                        إعادة الحجز
+                                    </button>
+                                    <button class="add-review inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" data-id="${booking.id}">
+                                        إضافة تقييم
+                                    </button>
+                                    `}
+                                </div>
+                            </li>
+                        `;
+                        
+                        if (isPast) {
+                            pastContainer.innerHTML += bookingItem;
+                        } else {
+                            upcomingContainer.innerHTML += bookingItem;
+                        }
+                    });
+                    
+                    // إضافة مستمعي الأحداث للأزرار
+                    addBookingEventListeners();
+                }
+                
+                // دالة لحذف الحجز
+                function cancelBooking(bookingId) {
+                    let bookings = loadBookings();
+                    bookings = bookings.filter(booking => booking.id !== bookingId);
+                    localStorage.setItem('bookings', JSON.stringify(bookings));
+                    displayBookings();
+                    showNotification('تم إلغاء الموعد بنجاح', 'success');
+                }
+                
+                // دالة لإضافة مستمعي الأحداث لأزرار الحجوزات
+                function addBookingEventListeners() {
+                    document.querySelectorAll('.cancel-booking').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const bookingId = parseInt(this.getAttribute('data-id'));
+                            if (confirm('هل أنت متأكد من إلغاء هذا الموعد؟')) {
+                                cancelBooking(bookingId);
+                            }
+                        });
+                    });
+                    
+                    document.querySelectorAll('.edit-booking').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const bookingId = parseInt(this.getAttribute('data-id'));
+                            editBooking(bookingId);
+                        });
+                    });
+                    
+                    document.querySelectorAll('.rebook').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const bookingId = parseInt(this.getAttribute('data-id'));
+                            rebook(bookingId);
+                        });
+                    });
+                }
+                
+                // دالة لتعديل الحجز
+                function editBooking(bookingId) {
+                    showPage('booking');
+                    updateNavActive('booking');
+                    showNotification('سيتم إضافة خاصية التعديل قريباً', 'info');
+                }
+                
+                // دالة لإعادة الحجز
+                function rebook(bookingId) {
+                    const bookings = loadBookings();
+                    const booking = bookings.find(b => b.id === bookingId);
+                    
+                    if (booking) {
+                        showPage('booking');
+                        updateNavActive('booking');
+                        // يمكنك هنا تعبئة النموذج ببيانات الحجز القديم
+                        showNotification('يمكنك الآن إعادة حجز موعد مع نفس الطبيب', 'info');
+                    }
+                }
+                
+                function initSpecialtySelection() {
+                    document.querySelectorAll('.specialty-option').forEach(option => {
+                        option.addEventListener('click', function() {
+                            // Remove selection from all options
+                            document.querySelectorAll('.specialty-option').forEach(opt => {
+                                opt.classList.remove('selected');
+                            });
+                            
+                            // Add selection to clicked option
+                            this.classList.add('selected');
+                        });
+                    });
+                }
+                
+                function initDoctorSelection() {
+                    document.querySelectorAll('.doctor-option').forEach(option => {
+                        option.addEventListener('click', function() {
+                            // Remove selection from all options
+                            document.querySelectorAll('.doctor-option').forEach(opt => {
+                                opt.classList.remove('selected');
+                            });
+                            
+                            // Add selection to clicked option
+                            this.classList.add('selected');
+                        });
+                    });
+                }
+                
+                function initTimeSlotSelection() {
+                    document.querySelectorAll('.time-slot:not(.unavailable)').forEach(slot => {
+                        slot.addEventListener('click', function() {
+                            // Remove selection from all slots
+                            document.querySelectorAll('.time-slot').forEach(s => {
+                                s.classList.remove('selected');
+                            });
+                            
+                            // Add selection to clicked slot
+                            this.classList.add('selected');
+                        });
+                    });
+                }
+                
+                function initFormValidation() {
+                    // Add basic form validation as needed
+                }
+                
+                function initContactForm() {
+                    document.getElementById('contact-form').addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        
+                        // Simulate form submission
+                        showNotification('تم إرسال رسالتك بنجاح، سنرد عليك في أقرب وقت', 'success');
+                        this.reset();
+                    });
+                }
+                
+                function initServiceModal() {
+                    const modal = document.getElementById('service-modal');
+                    const closeBtn = document.querySelector('.close-modal');
+                    const modalContent = document.getElementById('modal-content');
+                    
+                    // Service details data
+                    const serviceDetails = {
+                        cardiology: {
+                            title: "أمراض القلب",
+                            icon: "fas fa-heartbeat",
+                            description: "نقدم في مستشفى ............أفضل خدمات تشخيص وعلاج أمراض القلب والأوعية الدموية باستخدام أحدث التقنيات الطبية وأجهزة التشخيص المتطورة.",
+                            features: [
+                                "قسطرة القلب التشخيصية والعلاجية",
+                                "جراحات القلب المفتوح",
+                                "تركيب دعامات الشرايين التاجية",
+                                "علاج اضطرابات نظم القلب",
+                                "فحوصات القلب الشاملة (إيكو، رسم قلب، اختبار جهد)"
+                            ],
+                            doctors: 12,
+                            price: "تبدأ من 15 الف ج.س"
+                        },
+                        neurology: {
+                            title: "الأعصاب",
+                            icon: "fas fa-brain",
+                            description: "قسم الأعصاب في مستشفى .............. يقدم رعاية متكاملة لعلاج الأمراض العصبية بمختلف أنواعها، مع فريق طبي متخصص وذو خبرة عالية.",
+                            features: [
+                                "تشخيص وعلاج الصرع",
+                                "علاج الصداع المزمن والشقيقة",
+                                "تشخيص وعلاج أمراض الأعصاب الطرفية",
+                                "علاج الاضطرابات الحركية",
+                                "تشخيص وعلاج التصلب المتعدد"
+                            ],
+                            doctors: 8,
+                            price: "تبدأ من 15 الف ج.س"
+                        },
+                        orthopedics: {
+                            title: "العظام",
+                            icon: "fas fa-bone",
+                            description: "يقدم قسم العظام في مستشفى الشفاء أحدث العلاجات المتقدمة لجميع مشاكل الجهاز العضلي الهيكلي، من الكسور إلى جراحات المفاصل المعقدة.",
+                            features: [
+                                "جراحات المفاصل والمناظير",
+                                "علاج الكسور وإصابات الملاعب",
+                                "جراحات العمود الفقري",
+                                "استبدال المفاصل (الركبة والورك)",
+                                "علاج إصابات الرباط الصليبي"
+                            ],
+                            doctors: 15,
+                            price: "تبدأ من 15 الف ج.س"
+                        },
+                        ophthalmology: {
+                            title: "العيون",
+                            icon: "fas fa-eye",
+                            description: "قسم العيون في مستشفى ................ مجهز بأحدث التقنيات لتشخيص وعلاج أمراض العيون، بما في ذلك جراحات الليزك المتطورة.",
+                            features: [
+                                "جراحات الليزك لتصحيح النظر",
+                                "علاج أمراض الشبكية والجلوكوما",
+                                "جراحات الساد (المياه البيضاء)",
+                                "علاج أمراض القرنية",
+                                "فحوصات العيون الشاملة"
+                            ],
+                            doctors: 10,
+                            price: "تبدأ من 15 الف ج.س"
+                        },
+                        dentistry: {
+                            title: "الأسنان",
+                            icon: "fas fa-tooth",
+                            description: "يقدم قسم طب الأسنان في مستشفى ............ مجموعة شاملة من خدمات العناية بالأسنان، من العناية الوقائية إلى العلاجات التجميلية المتطورة.",
+                            features: [
+                                "زراعة الأسنان",
+                                "تقويم الأسنان",
+                                "تبييض الأسنان",
+                                "علاج جذور الأسنان",
+                                "تركيب التيجان والجسور"
+                            ],
+                            doctors: 20,
+                            price: "تبدأ من 15 الف ج.س"
+                        },
+                        pediatrics: {
+                            title: "الأطفال",
+                            icon: "fas fa-baby",
+                            description: "قسم الأطفال في مستشفى ............ يقدم رعاية شاملة للأطفال من الولادة حتى سن المراهقة، مع تركيز خاص على الطب الوقائي والتشخيص المبكر.",
+                            features: [
+                                "رعاية حديثي الولادة",
+                                "التطعيمات والتحصين",
+                                "علاج أمراض الأطفال الشائعة",
+                                "متابعة النمو والتطور",
+                                "رعاية الأطفال ذوي الاحتياجات الخاصة"
+                            ],
+                            doctors: 18,
+                            price: "تبدأ من 15 الف ج.س"
+                        }
+                    };
+                    
+                    // Show service details when clicking on "المزيد"
+                    document.querySelectorAll('.show-service-details').forEach(link => {
+                        link.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            const serviceId = this.getAttribute('data-service');
+                            const service = serviceDetails[serviceId];
+                            
+                            if (service) {
+                                modalContent.innerHTML = `
+                                    <div class="text-center mb-6">
+                                        <div class="bg-blue-100 inline-flex rounded-lg p-4 mb-4">
+                                            <i class="${service.icon} text-blue-600 text-3xl"></i>
+                                        </div>
+                                        <h3 class="text-2xl font-bold text-gray-900">${service.title}</h3>
+                                    </div>
+                                    
+                                    <p class="text-gray-600 mb-6">${service.description}</p>
+                                    
+                                    <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                                        <h4 class="font-medium text-gray-900 mb-3">الخدمات المقدمة:</h4>
+                                        <ul class="list-disc list-inside space-y-2 text-gray-600">
+                                            ${service.features.map(feature => `<li>${feature}</li>`).join('')}
+                                        </ul>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-2 gap-4 mb-6">
+                                        <div class="bg-blue-50 p-3 rounded-lg text-center">
+                                            <p class="text-sm text-gray-600">عدد الأطباء</p>
+                                            <p class="font-bold text-blue-600">${service.doctors}+</p>
+                                        </div>
+                                        <div class="bg-green-50 p-3 rounded-lg text-center">
+                                            <p class="text-sm text-gray-600">سعر الكشف</p>
+                                            <p class="font-bold text-green-600">${service.price}</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <button class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-lg transition duration-300">
+                                        احجز موعد الآن
+                                    </button>
+                                `;
+                                
+                                modal.classList.add('active');
+                            }
+                        });
+                    });
+                    
+                    // Close modal when clicking on close button
+                    closeBtn.addEventListener('click', function() {
+                        modal.classList.remove('active');
+                    });
+                    
+                    // Close modal when clicking outside of it
+                    window.addEventListener('click', function(e) {
+                        if (e.target === modal) {
+                            modal.classList.remove('active');
+                        }
+                    });
+                }
+                
+                function showNotification(message, type) {
+                    const notification = document.getElementById('notification');
+                    notification.textContent = message;
+                    notification.className = 'notification';
+                    notification.classList.add(type, 'show');
+                    
+                    // Hide notification after 5 seconds
+                    setTimeout(() => {
+                        notification.classList.remove('show');
+                    }, 5000);
+                }
+            });
+        </script>
+    </body>
+    </html>
